@@ -1,5 +1,5 @@
 'use strict';
-// UI: hash router, views as HTML strings, one delegated click handler. All text content goes through esc().
+// Views are HTML strings, so every piece of text goes through esc().
 (function (g) {
   const PB = g.PB;
   const doc = g.document;
@@ -12,7 +12,6 @@
   let timer = null;
   const save = () => PB.store.save(S);
 
-  // ---------- language ----------
   const ui = () => (S.lang === 'it' ? 'it' : 'ru');
   const t = (key, p) => PB.t(ui(), key, p);
   const inline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
@@ -25,7 +24,6 @@
   const title = (o) => (S.lang === 'it' ? o.it : S.lang === 'ru' ? o.ru || o.it : o.it);
   const subtitle = (o) => (S.lang === 'both' ? o.ru : '');
 
-  // ---------- speech ----------
   let itVoice = null;
   const pickVoice = () => {
     if (!g.speechSynthesis) return;
@@ -45,7 +43,6 @@
   const speakBtn = (text) =>
     S.tts && g.speechSynthesis ? `<button class="speak" data-act="speak" data-text="${esc(text)}" aria-label="${esc(t('speak'))}">${icon('speak', '')}</button>` : '';
 
-  // ---------- progress helpers ----------
   const day = () => PB.today();
   const statsFor = (qs) => PB.store.stats(S, qs, day());
   const meter = (st) => {
@@ -62,7 +59,6 @@
     return null;
   };
 
-  // ---------- shell ----------
   const NAV = [
     ['#/', 'home', 'home'],
     ['#/review', 'review', 'repeat'],
@@ -100,7 +96,7 @@
     </aside>
     <main class="main" id="main">${body}</main>`;
 
-  // Study blocks: chapters that belong together, in a sensible learning order.
+  // Study blocks for the home page; 20 and 23 sit together, so this is not the official chapter order.
   const SECTIONS = [
     { it: 'Le basi', ru: 'Основы', chs: [1] },
     { it: 'Segnali, segnaletica e semafori', ru: 'Знаки, разметка и светофоры', chs: [2, 3, 4, 5, 6, 7, 8, 9, 10] },
@@ -110,7 +106,6 @@
     { it: 'Veicolo e ambiente', ru: 'Автомобиль и экология', chs: [24, 25] },
   ];
 
-  // ---------- views ----------
   const views = {};
 
   views.home = () => {
@@ -185,6 +180,7 @@
       <div class="crumbs"><a href="#/">${esc(t('chapters'))}</a><span>›</span><span>${esc(t('chapter', { n: c.id }))}</span></div>
       <div class="ch-head">
         <h1>${esc(title(c))}</h1>${subtitle(c) ? `<div class="ru">${esc(c.ru)}</div>` : ''}
+        ${c.full && c.full !== c.it ? `<p class="muted small" lang="it">${esc(c.full)}</p>` : ''}
         ${meter(st)}
         <p class="muted small" style="margin-top:6px">${esc(t('mastered', { n: st.mastered, t: st.total }))}${st.due ? ` · ${esc(t('dueIn', { n: st.due }))}` : ''}</p>
         <div class="btn-row">
@@ -240,7 +236,6 @@
     </div>`;
   };
 
-  // ---------- quiz runs ----------
   function loadRun() {
     try {
       const r = JSON.parse(g.sessionStorage.getItem(RUN_KEY));
@@ -545,7 +540,6 @@
     </div>`;
   };
 
-  // ---------- router ----------
   const go = (hash) => { if (g.location.hash === hash) render(); else g.location.hash = hash; };
   const route = () => {
     const h = g.location.hash || '#/';
@@ -593,7 +587,6 @@
     g.setTimeout(() => el.remove(), 2200);
   };
 
-  // ---------- events ----------
   doc.addEventListener('click', (e) => {
     const el = e.target.closest('[data-act]');
     if (!el) return;
