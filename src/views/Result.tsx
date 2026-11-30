@@ -61,7 +61,7 @@ export function Result() {
       <div className="flex flex-wrap gap-3">
         {!!wrong.length && <button className={btn('primary')} onClick={() => again('ids', wrong.map((q) => q.id).join(','))}><Icon name="repeat" />{t('retryWrong')} ({wrong.length})</button>}
         <button className={btn('quiet')} onClick={() => again(run.kind, run.arg)}><Icon name="repeat" />{t('retry')}</button>
-        <a className={btn('ghost')} href={run.back} onClick={() => setRun(null)}>{t('backToChapter')}</a>
+        <a className={btn('ghost')} href={run.back} onClick={(e) => { e.preventDefault(); location.hash = run.back; setRun(null); }}>{t('backToChapter')}</a>
       </div>
       {!!wrong.length && (
         <section className="grid gap-3">

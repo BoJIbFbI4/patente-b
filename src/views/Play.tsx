@@ -63,7 +63,7 @@ export function Play() {
   });
 
   const gone = !run || run.done || !q;
-  // Only while still on #/play: quitting and retrying navigate away first.
+  // Only while still on #/play: quit and retry set the new hash before they clear or replace the run.
   useEffect(() => { if (gone && location.hash === '#/play') location.hash = run?.done ? '#/result' : '#/'; }, [gone, run?.done]);
   if (!run || run.done || !q) return null;
 
@@ -94,7 +94,7 @@ export function Play() {
     const isRight = !run.exam && answered && q.a === val;
     const base = val ? 'text-sign-green ring-sign-green/50 data-[on=true]:bg-sign-green' : 'text-sign-red ring-sign-red/50 data-[on=true]:bg-sign-red';
     return (
-      <button type="button" data-on={pressed} disabled={!run.exam && answered} onClick={() => answer(val)}
+      <button type="button" data-on={pressed} disabled={!run.exam && answered} onClick={(e) => { answer(val); e.currentTarget.blur(); }}
         className={`relative flex min-h-18 items-center justify-center gap-3 rounded-2xl bg-surface text-2xl font-extrabold tracking-wide ring-2 transition active:scale-[.98] data-[on=true]:text-white data-[on=true]:shadow-lg disabled:cursor-default ${base} ${isRight ? 'outline-4 outline-offset-2 outline-sign-green/40' : ''}`}
         style={{ fontFamily: 'var(--font-display)' }}>
         {val ? 'VERO' : 'FALSO'}
@@ -126,7 +126,7 @@ export function Play() {
     <div className={run.exam ? 'grid gap-6 xl:grid-cols-[1fr_15rem]' : 'mx-auto max-w-4xl'}>
       <div className="min-w-0">
         <div className="mb-5 flex items-center gap-4">
-          <a href={run.back} onClick={() => setRun(null)} className={btn('quiet', 'min-h-10 px-3')}><Icon name="back" />{t('quit')}</a>
+          <a href={run.back} onClick={(e) => { e.preventDefault(); location.hash = run.back; setRun(null); }} className={btn('quiet', 'min-h-10 px-3')}><Icon name="back" />{t('quit')}</a>
           <div className="min-w-0 flex-1">
             <div className="truncate font-semibold">{run.label}</div>
             <div className="text-sm text-muted">{t('question', { i: run.i + 1, n })}</div>

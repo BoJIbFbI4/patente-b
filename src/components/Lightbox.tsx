@@ -27,7 +27,7 @@ export function Figure({ fig, alt = '', className, lazy }: { fig: string; alt?: 
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} aria-label={t('enlarge')} className={`grid place-items-center bg-white ring-1 ring-line ${className}`}>
+      <button type="button" onClick={() => setOpen(true)} aria-label={alt ? undefined : t('enlarge')} className={`grid place-items-center bg-white ring-1 ring-line ${className}`}>
         <img src={figUrl(fig)} alt={alt} loading={lazy ? 'lazy' : undefined} className="max-h-full max-w-full object-contain" />
       </button>
       <Lightbox src={open ? figUrl(fig) : null} onClose={() => setOpen(false)} />

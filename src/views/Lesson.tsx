@@ -25,7 +25,7 @@ function Blocks({ blocks }: { blocks: Block[] }) {
             <div key={i} className="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-4">
               {b.items!.map((x, j) => (
                 <figure key={j} className="m-0 grid content-start gap-2 text-center text-sm">
-                  <Figure fig={x.fig!} alt={x.it} lazy className="aspect-square rounded-2xl p-3" />
+                  <Figure fig={x.fig!} alt={x.it.replace(/\*\*/g, '')} lazy className="aspect-square rounded-2xl p-3" />
                   <Bi as="span" it={x.it} ru={x.ru} />
                 </figure>
               ))}

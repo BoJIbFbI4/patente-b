@@ -3,3 +3,4 @@
 node_modules/
 dist/
 .work/
+__pycache__/
