@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Builds src/data/*.json (what the app bundles) from source/*.json (what people and agents edit): npm run data."""
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = os.path.join(ROOT, 'source')
+OUT = os.path.join(ROOT, 'src', 'data')
+BANK = 'bank-2026-09-21.json'  # the date in the name is the ministerial list's date, shown in the app
+
+# Short names for the 25 official chapters (the bank's full titles are shown on the chapter page).
+CHAPTERS = {
+    1: ('Definizioni stradali, veicoli e doveri del conducente', 'Определения, транспортные средства и обязанности водителя'),
+    2: ('Segnali di pericolo', 'Предупреждающие знаки'),
+    3: ('Segnali di divieto', 'Запрещающие знаки'),
+    4: ('Segnali di obbligo', 'Предписывающие знаки'),
+    5: ('Segnali di precedenza', 'Знаки приоритета'),
+    6: ('Segnaletica orizzontale e segni sugli ostacoli', 'Дорожная разметка и обозначение препятствий'),
+    7: ('Semafori e segnalazioni degli agenti', 'Светофоры и сигналы регулировщика'),
+    8: ('Segnali di indicazione', 'Информационные знаки'),
+    9: ('Segnali complementari, temporanei e di cantiere', 'Дополнительные, временные знаки и дорожные работы'),
+    10: ('Pannelli integrativi', 'Таблички к знакам'),
+    11: ('Velocità, pericolo e intralcio, passaggi a livello', 'Скорость, опасность и помехи, ж/д переезды'),
+    12: ('Distanza di sicurezza', 'Безопасная дистанция'),
+    13: ('Norme di circolazione, svolta, incroci e precedenza', 'Правила движения, повороты, перекрёстки и приоритет'),
+    14: ('Esempi di precedenza agli incroci', 'Очерёдность проезда перекрёстков'),
+    15: ('Sorpasso', 'Обгон'),
+    16: ('Fermata, sosta, arresto e partenza', 'Остановка, стоянка, вынужденная остановка и трогание'),
+    17: ('Autostrade, carico, trasporto persone e traino', 'Автомагистрали, груз, перевозка людей и буксировка'),
+    18: ('Luci, dispositivi acustici, spie e simboli', 'Световые приборы, звуковой сигнал, индикаторы'),
+    19: ('Cinture, seggiolini, casco e abbigliamento', 'Ремни, детские кресла, шлем и экипировка'),
+    20: ('Patente, documenti, sanzioni e patente a punti', 'Права, документы, санкции и баллы'),
+    21: ('Prevenire gli incidenti e comportamento in caso di incidente', 'Предотвращение ДТП и действия при аварии'),
+    22: ('Condizioni fisiche, alcool, droga, farmaci, primo soccorso', 'Состояние водителя, алкоголь, наркотики, первая помощь'),
+    23: ('Responsabilità e assicurazione', 'Ответственность и страхование'),
+    24: ('Consumi, ambiente e inquinamento', 'Расход топлива, экология и загрязнение'),
+    25: ('Veicolo, manutenzione, stabilità e prudenza', 'Устройство автомобиля, обслуживание и устойчивость'),
+}
+def load(name, default):
+    path = os.path.join(SRC, name)
+    if not os.path.exists(path):
+        return default
+    with open(path, encoding='utf-8') as f:
+        return json.load(f)
+
+
+def norm(s):
+    return re.sub(r'\s+', ' ', s.strip().lower())
+
+
+def write(name, obj):
+    with open(os.path.join(OUT, name), 'w', encoding='utf-8') as f:
+        json.dump(obj, f, ensure_ascii=False, separators=(',', ':'))
+
+
+def main():
+    bank = load(BANK, None)
+    if bank is None:
+        sys.exit(f'missing source/{BANK}')
+    ru_by_id = {str(k): v for k, v in load('ru.json', {}).items()}
+    lessons = load('lessons.json', None)
+    if lessons is None:
+        sys.exit('missing source/lessons.json')
+    glossary = load('glossary.json', [])
+
+    # Translations are made once per unique Italian text; duplicates reuse them.
+    ru_by_text = {}
+    for c in bank['chapters']:
+        for q in c['quesiti']:
+            for s in q['questions']:
+                if str(s['id']) in ru_by_id:
+                    ru_by_text.setdefault(norm(s['q']), ru_by_id[str(s['id'])])
+
+    chapters_js, rows_js, quesiti_js, lessons_js = [], {}, {}, {}
+    missing_ru = 0
+    for c in bank['chapters']:
+        cid = c['id']
+        subs = lessons['chapters'][str(cid)]['subs']
+        sub_of = {}
+        sub_meta = []
+        for i, s in enumerate(subs, 1):
+            sid = f'{cid}.{i}'
+            for qid in s['quesiti']:
+                if qid in sub_of:
+                    sys.exit(f'quesito {qid} is in two subsections of chapter {cid}')
+                sub_of[qid] = sid
+            sub_meta.append({'id': sid, 'it': s['it'], 'ru': s['ru']})
+            if s.get('blocks'):
+                lessons_js[sid] = {'blocks': s['blocks']}
+        rows = []
+        for q in c['quesiti']:
+            if q['id'] not in sub_of:
+                sys.exit(f'quesito {q["id"]} of chapter {cid} is in no subsection')
+            ex = lessons['quesiti'].get(str(q['id']))
+            if ex:
+                quesiti_js[q['id']] = [ex['it_title'], ex['ru_title'], ex['it'], ex['ru']]
+            for s in q['questions']:
+                ru = ru_by_text.get(norm(s['q']), '')
+                missing_ru += not ru
+                fig = s['figures'][0] if s['figures'] else 0
+                rows.append([s['id'], sub_of[q['id']], s['q'], ru, 1 if s['answer'] else 0, fig, q['id']])
+        it, ru = CHAPTERS[cid]
+        chapters_js.append({'id': cid, 'it': it, 'ru': ru,
+                            'full': c['full_title'], 'subs': sub_meta})
+        rows_js[cid] = rows
+
+    os.makedirs(OUT, exist_ok=True)
+    count = sum(len(q['questions']) for c in bank['chapters'] for q in c['quesiti'])
+    write('chapters.json', {'bank': {'date': BANK[5:15], 'count': count}, 'chapters': chapters_js})
+    write('bank.json', {'rows': rows_js, 'quesiti': quesiti_js})
+    # Extra lessons (exam format, rule changes since 2024) live outside the 25 chapters and never feed quizzes.
+    write('lessons.json', {'lessons': lessons_js, 'info': lessons.get('info', {})})
+    write('glossary.json', [{'it': g['it'], 'ru': g['ru'], 'note': g.get('note', '')} for g in glossary])
+
+    total = sum(len(r) for r in rows_js.values())
+    print(f'{len(chapters_js)} chapters, {total} statements, {missing_ru} without Russian, '
+          f'{len(quesiti_js)} quesito explanations, {len(lessons_js)} lessons, {len(glossary)} glossary terms')
+
+
+if __name__ == '__main__':
+    main()

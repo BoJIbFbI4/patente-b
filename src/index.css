@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@custom-variant dark (@media (prefers-color-scheme: dark));
+
+/* Sign colours follow the RAL traffic colours of Italian road signs (DPR 495/1992). */
+@theme {
+  --color-sign-blue: #0a57a8;
+  --color-sign-red: #c81e2b;
+  --color-sign-green: #0b7a4c;
+  --color-sign-yellow: #f2b705;
+  --color-canvas: #f2f4f6;
+  --color-surface: #ffffff;
+  --color-raised: #f7f8fa;
+  --color-ink: #16202a;
+  --color-muted: #5a6672;
+  --color-line: #e1e5ea;
+  --color-ok: #e4f4ec;
+  --color-bad: #fbe7e8;
+  --font-sans: system-ui, -apple-system, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  --font-display: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-canvas: #0f1317;
+    --color-surface: #171c22;
+    --color-raised: #1d232a;
+    --color-ink: #e8edf2;
+    --color-muted: #9aa5b0;
+    --color-line: #29313a;
+    --color-ok: #123526;
+    --color-bad: #3a1a1e;
+    --color-sign-blue: #3b82e0;
+  }
+}
+
+html { -webkit-text-size-adjust: 100%; }
+/* iOS 26 Safari: dialog backdrops are position:absolute and need a positioned body to cover the scrolled page. */
+body {
+  position: relative;
+  margin: 0;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.5;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Portalled popups (dialogs, popovers, toasts) stack above the app without z-index fights. */
+#root { isolation: isolate; min-height: 100dvh; }
+:focus-visible { outline: 3px solid var(--color-sign-yellow); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
