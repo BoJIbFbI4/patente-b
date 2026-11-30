@@ -5,28 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Patente B">
-<meta name="theme-color" content="#0b4f9c">
+<meta name="theme-color" content="#f2f4f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1317" media="(prefers-color-scheme: dark)">
 <title>Patente B · теория</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/app.css">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
 </head>
 <body>
-<div class="app" id="app"></div>
+<div id="root"><p style="font:600 17px system-ui;color:#5a6672;text-align:center;margin-top:40vh">Patente B…</p></div>
 <noscript>Patente B needs JavaScript.</noscript>
-<!-- Load order matters: core first, then strings and data, app last. -->
-<script src="js/core.js"></script>
-<script src="js/icons.js"></script>
-<script src="js/i18n.js"></script>
-<script src="js/store.js"></script>
-<script src="js/session.js"></script>
-<script src="data/chapters.js"></script>
-<script src="data/bank.js"></script>
-<script src="data/lessons.js"></script>
-<script src="data/glossary.js"></script>
-<script src="js/app.js"></script>
+<script type="module" src="./src/main.tsx"></script>
 </body>
 </html>

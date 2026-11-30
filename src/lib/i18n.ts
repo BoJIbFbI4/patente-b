@@ -1,6 +1,10 @@
-'use strict';
-// Interface strings. Content (lessons, questions) carries its own it/ru text; this is only the app's chrome.
-PB.addStrings('ru', {
+import { plural } from './core';
+
+type P = Record<string, string | number>;
+type Str = string | ((p: P) => string);
+
+// Interface strings only; lessons and questions carry their own it/ru text.
+const ru = {
   appName: 'Patente B · теория',
   home: 'Главная', chapters: 'Главы', review: 'Повторение', mistakes: 'Ошибки', exam: 'Экзамен', glossary: 'Словарь', settings: 'Настройки',
   langIt: 'IT', langRu: 'RU', langBoth: 'IT+RU', langLabel: 'Язык',
@@ -11,7 +15,7 @@ PB.addStrings('ru', {
   startFirst: 'Начать с главы 1',
   reviewSub: 'Вопросы, которые пора повторить', mistakesSub: 'Где вы ошиблись последний раз',
   examSub: '30 вопросов, 20 минут, не больше 3 ошибок',
-  chapter: 'Глава {n}', questionsN: (p) => `${p.n} ${PB.plural('ru', p.n, { one: 'вопрос', few: 'вопроса', many: 'вопросов', other: 'вопроса' })}`,
+  chapter: 'Глава {n}', questionsN: (p: P) => `${p.n} ${plural('ru', Number(p.n), { one: 'вопрос', few: 'вопроса', many: 'вопросов', other: 'вопроса' })}`,
   lesson: 'Урок', test: 'Тест', chapterTest: 'Тест по главе', chapterTestSub: '30 случайных вопросов из всей главы',
   lessonRead: 'урок прочитан', best: 'лучший {p}%', notTried: 'тест не пройден',
   mastered: 'выучено {n} из {t}',
@@ -53,9 +57,9 @@ PB.addStrings('ru', {
   infoSub: 'Формат, попытки, сроки, язык',
   bankInfo: 'Вопросы: официальная база Министерства транспорта Италии (MIT) от {date}, {n} утверждений, в том виде, в каком она используется на экзамене.',
   credits: 'Тексты вопросов и рисунки: Ministero delle Infrastrutture e dei Trasporti, Portale dell’Automobilista, лицензия CC BY 3.0 IT; разбор в JSON: проект patente-pronta. Переводы, объяснения и уроки написаны для этого приложения и неофициальны. Приложение не связано с Министерством или Motorizzazione Civile.',
-});
+};
 
-PB.addStrings('it', {
+const it: Record<keyof typeof ru, Str> = {
   appName: 'Patente B · teoria',
   home: 'Home', chapters: 'Capitoli', review: 'Ripasso', mistakes: 'Errori', exam: 'Esame', glossary: 'Glossario', settings: 'Impostazioni',
   langIt: 'IT', langRu: 'RU', langBoth: 'IT+RU', langLabel: 'Lingua',
@@ -66,7 +70,7 @@ PB.addStrings('it', {
   startFirst: 'Inizia dal capitolo 1',
   reviewSub: 'Domande da ripassare oggi', mistakesSub: 'Le domande sbagliate l’ultima volta',
   examSub: '30 domande, 20 minuti, massimo 3 errori',
-  chapter: 'Capitolo {n}', questionsN: (p) => `${p.n} ${p.n === 1 ? 'domanda' : 'domande'}`,
+  chapter: 'Capitolo {n}', questionsN: (p: P) => `${p.n} ${p.n === 1 ? 'domanda' : 'domande'}`,
   lesson: 'Lezione', test: 'Test', chapterTest: 'Test del capitolo', chapterTestSub: '30 domande a caso da tutto il capitolo',
   lessonRead: 'lezione letta', best: 'migliore {p}%', notTried: 'test non fatto',
   mastered: 'imparate {n} su {t}',
@@ -108,4 +112,14 @@ PB.addStrings('it', {
   infoSub: 'Formato, tentativi, scadenze, lingua',
   bankInfo: 'Domande: database ufficiale del Ministero delle Infrastrutture e dei Trasporti del {date}, {n} affermazioni, come usato all’esame.',
   credits: 'Testi delle domande e figure: Ministero delle Infrastrutture e dei Trasporti, Portale dell’Automobilista, licenza CC BY 3.0 IT; conversione in JSON: progetto patente-pronta. Traduzioni, spiegazioni e lezioni sono state scritte per questa app e non sono ufficiali. L’app non è collegata al Ministero né alla Motorizzazione Civile.',
-});
+};
+
+export type StrKey = keyof typeof ru;
+const TABLES = { ru: ru as Record<StrKey, Str>, it };
+
+export function t(code: 'it' | 'ru', key: StrKey, p: P = {}): string {
+  const v = TABLES[code][key];
+  if (typeof v === 'function') return v(p);
+  return v.replace(/\{(\w+)\}/g, (_, k) => (p[k] === undefined ? '' : String(p[k])));
+}
+
