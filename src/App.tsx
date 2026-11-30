@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Toast } from '@base-ui/react/toast';
 import { useApp, useStats } from './app/state';
 import { Icon, LangSwitch, Mastery, SignBadge, type IconName } from './components/ui';
@@ -83,9 +83,17 @@ const Brand = () => {
 };
 
 export function App() {
-  const { C, hash, ui } = useApp();
+  const { C, hash, ui, update } = useApp();
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== 'l' || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName)) return;
+      update((s) => ({ ...s, lang: ({ it: 'ru', ru: 'both', both: 'it' } as const)[s.lang] }));
+    };
+    addEventListener('keydown', onKey);
+    return () => removeEventListener('keydown', onKey);
+  }, []);
   const { nav, ch, view } = route(hash);
-  document.documentElement.lang = ui;
+  useEffect(() => { document.documentElement.lang = ui; }, [ui]);
   return (
     <Toast.Provider limit={1}>
       <div className="min-h-dvh lg:grid lg:grid-cols-[288px_1fr]">

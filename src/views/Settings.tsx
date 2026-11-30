@@ -38,6 +38,7 @@ export function SettingsView() {
           options={[['it', 'Italiano'], ['ru', 'Русский'], ['both', 'Italiano + Русский']]} />
       </Panel>
       <Panel title={t('settingsTrans')}>
+        <p className="text-sm text-muted">{t('transHelp')}</p>
         <Choice label={t('settingsTrans')} value={S.trans} onChange={(trans) => update((s) => ({ ...s, trans }))}
           options={[['tap', t('transTap')], ['always', t('transAlways')], ['off', t('transOff')]]} />
       </Panel>

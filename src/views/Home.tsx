@@ -51,7 +51,6 @@ export function Home() {
   const mis = store.mistakes(S, C.all).length;
   const passed = S.exams.filter((e) => e.passed).length;
 
-  // The next unread lesson, or the first subsection whose test was never taken.
   let next: { ch: number; sub: string; label: string; test: boolean } | null = null;
   outer: for (const c of C.chapters) for (const s of c.subs) {
     if (!S.read[s.id] && C.lessons[s.id]) { next = { ch: c.id, sub: s.id, label: pick(s), test: false }; break outer; }

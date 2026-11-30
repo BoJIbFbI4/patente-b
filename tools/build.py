@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Builds src/data/*.json (what the app bundles) from source/*.json (what people and agents edit).
-
-Run from the repo root:  python3 tools/build.py
-Missing translations or lessons are allowed: the app then shows Italian only / provisional sections.
-"""
+"""Builds src/data/*.json (what the app bundles) from source/*.json (what people and agents edit): npm run data."""
 import json
 import os
 import re
@@ -12,7 +8,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'source')
 OUT = os.path.join(ROOT, 'src', 'data')
-BANK = 'bank-2026-09-21.json'
+BANK = 'bank-2026-09-21.json'  # the date in the name is the ministerial list's date, shown in the app
 
 # Short names for the 25 official chapters (the bank's full titles are shown on the chapter page).
 CHAPTERS = {
@@ -42,10 +38,6 @@ CHAPTERS = {
     24: ('Consumi, ambiente e inquinamento', 'Расход топлива, экология и загрязнение'),
     25: ('Veicolo, manutenzione, stabilità e prudenza', 'Устройство автомобиля, обслуживание и устойчивость'),
 }
-SIGN_CHAPTERS = set(range(2, 11))
-PROVISIONAL_SUB_SIZE = 90
-
-
 def load(name, default):
     path = os.path.join(SRC, name)
     if not os.path.exists(path):
@@ -63,25 +55,14 @@ def write(name, obj):
         json.dump(obj, f, ensure_ascii=False, separators=(',', ':'))
 
 
-def provisional_subs(ch):
-    subs, cur, n = [], [], 0
-    for q in ch['quesiti']:
-        if cur and n + len(q['questions']) > PROVISIONAL_SUB_SIZE:
-            subs.append(cur)
-            cur, n = [], 0
-        cur.append(q['id'])
-        n += len(q['questions'])
-    if cur:
-        subs.append(cur)
-    return [{'it': f'Parte {i + 1}', 'ru': f'Часть {i + 1}', 'quesiti': qs} for i, qs in enumerate(subs)]
-
-
 def main():
     bank = load(BANK, None)
     if bank is None:
         sys.exit(f'missing source/{BANK}')
     ru_by_id = {str(k): v for k, v in load('ru.json', {}).items()}
-    lessons = load('lessons.json', {'chapters': {}, 'quesiti': {}})
+    lessons = load('lessons.json', None)
+    if lessons is None:
+        sys.exit('missing source/lessons.json')
     glossary = load('glossary.json', [])
 
     # Translations are made once per unique Italian text; duplicates reuse them.
@@ -96,8 +77,7 @@ def main():
     missing_ru = 0
     for c in bank['chapters']:
         cid = c['id']
-        les = lessons['chapters'].get(str(cid))
-        subs = les['subs'] if les else provisional_subs(c)
+        subs = lessons['chapters'][str(cid)]['subs']
         sub_of = {}
         sub_meta = []
         for i, s in enumerate(subs, 1):
@@ -122,20 +102,17 @@ def main():
                 fig = s['figures'][0] if s['figures'] else 0
                 rows.append([s['id'], sub_of[q['id']], s['q'], ru, 1 if s['answer'] else 0, fig, q['id']])
         it, ru = CHAPTERS[cid]
-        chapters_js.append({'id': cid, 'kind': 'signs' if cid in SIGN_CHAPTERS else '', 'it': it, 'ru': ru,
+        chapters_js.append({'id': cid, 'it': it, 'ru': ru,
                             'full': c['full_title'], 'subs': sub_meta})
         rows_js[cid] = rows
 
     os.makedirs(OUT, exist_ok=True)
-    by_sub = {}
-    for sid, l in lessons_js.items():
-        by_sub[sid] = l
     count = sum(len(q['questions']) for c in bank['chapters'] for q in c['quesiti'])
-    write('chapters.json', {'bank': {'date': '2026-09-21', 'count': count}, 'chapters': chapters_js})
+    write('chapters.json', {'bank': {'date': BANK[5:15], 'count': count}, 'chapters': chapters_js})
     write('bank.json', {'rows': rows_js, 'quesiti': quesiti_js})
     # Extra lessons (exam format, rule changes since 2024) live outside the 25 chapters and never feed quizzes.
-    write('lessons.json', {'lessons': by_sub, 'info': lessons.get('info', {})})
-    write('glossary.json', [{'it': g['it'], 'ru': g['ru'], 'note': g.get('note', ''), 'ch': g.get('ch', 0)} for g in glossary])
+    write('lessons.json', {'lessons': lessons_js, 'info': lessons.get('info', {})})
+    write('glossary.json', [{'it': g['it'], 'ru': g['ru'], 'note': g.get('note', '')} for g in glossary])
 
     total = sum(len(r) for r in rows_js.values())
     print(f'{len(chapters_js)} chapters, {total} statements, {missing_ru} without Russian, '

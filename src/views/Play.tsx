@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Progress } from '@base-ui/react/progress';
 import { useApp } from '../app/state';
 import { Bi, Icon, ItalianText, SpeakButton, btn } from '../components/ui';
-import { Lightbox } from '../components/Lightbox';
-import { figUrl } from '../lib/content';
+import { Figure } from '../components/Lightbox';
 import { EXAM, splitTraps } from '../lib/session';
 import type { Question } from '../lib/types';
 
@@ -37,8 +36,7 @@ function useExamClock(started: number, active: boolean, onTimeout: () => void) {
 }
 
 export function Play() {
-  const { C, S, run, setRun, t, answer, move, finishRun, speak, update } = useApp();
-  const [zoom, setZoom] = useState<string | null>(null);
+  const { C, S, run, setRun, t, answer, move, finishRun, speak } = useApp();
   const [held, setHeld] = useState(false);
   const touch = useRef<{ x: number; y: number; at: number } | null>(null);
   const holdTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -52,11 +50,11 @@ export function Play() {
       const k = e.key.toLowerCase();
       if (k === 'v' || k === '1') answer(true);
       else if (k === 'f' || k === '2') answer(false);
-      else if (k === 'arrowright' || k === 'enter') move(1);
+      // Enter on a focused button or link keeps its native activation.
+      else if (k === 'arrowright' || (k === 'enter' && !(e.target as HTMLElement).closest('button, a'))) move(1);
       else if (k === 'arrowleft') move(-1);
       else if (k === 't') setRun({ ...run, peek: run.peek === q.id ? null : q.id });
       else if (k === 's') speak(q.it);
-      else if (k === 'l') update((s) => ({ ...s, lang: ({ it: 'ru', ru: 'both', both: 'it' } as const)[s.lang] }));
       else return;
       e.preventDefault();
     };
@@ -65,7 +63,8 @@ export function Play() {
   });
 
   const gone = !run || run.done || !q;
-  useEffect(() => { if (gone) location.hash = run?.done ? '#/result' : '#/'; }, [gone, run?.done]);
+  // Only while still on #/play: quitting and retrying navigate away first.
+  useEffect(() => { if (gone && location.hash === '#/play') location.hash = run?.done ? '#/result' : '#/'; }, [gone, run?.done]);
   if (!run || run.done || !q) return null;
 
   const n = run.items.length;
@@ -107,12 +106,12 @@ export function Play() {
   const statement = ruFirst ? (
     <>
       <p className="text-2xl leading-snug font-semibold text-balance lg:text-[1.7rem]">{q.ru}</p>
-      <p className="mt-3 border-l-2 border-sign-blue/40 pl-3 text-lg text-muted" lang="it"><ItalianText text={q.it} /> <SpeakButton text={q.it} /></p>
+      <p className="mt-3 border-l-2 border-sign-blue/40 pl-3 text-lg text-muted" lang="it"><ItalianText text={q.it} traps={run.exam ? undefined : splitTraps} /> <SpeakButton text={q.it} /></p>
     </>
   ) : (
     <>
       <p data-peek className={`text-2xl leading-snug font-semibold text-balance lg:text-[1.7rem] ${showRu ? 'select-none [-webkit-touch-callout:none]' : ''}`} lang="it">
-        <ItalianText text={q.it} traps={run.exam ? undefined : splitTraps} /> <SpeakButton text={q.it} />
+        <ItalianText text={q.it} traps={run.exam ? undefined : splitTraps} terms={!run.italianOnly} /> <SpeakButton text={q.it} />
       </p>
       {showRu && (transOpen
         ? <p className="mt-3 border-l-2 border-sign-blue/40 pl-3 text-lg text-muted">{q.ru}</p>
@@ -142,11 +141,7 @@ export function Play() {
 
         <div className="touch-pan-y" onPointerDown={onDown} onPointerUp={onUp} onPointerCancel={() => { clearTimeout(holdTimer.current); setHeld(false); touch.current = null; }}>
           <div className={`grid gap-6 rounded-3xl bg-surface p-6 shadow-sm ring-1 ring-line lg:p-8 ${q.fig ? 'md:grid-cols-[minmax(0,15rem)_1fr]' : ''}`}>
-            {q.fig && (
-              <button type="button" onClick={() => setZoom(figUrl(q.fig!))} className="grid aspect-square place-items-center self-start rounded-2xl bg-white p-3 ring-1 ring-line" aria-label="zoom">
-                <img src={figUrl(q.fig)} alt="" className="max-h-full max-w-full object-contain" />
-              </button>
-            )}
+            {q.fig && <Figure fig={q.fig} className="aspect-square self-start rounded-2xl p-3" />}
             <div className="min-w-0">{statement}</div>
           </div>
 
@@ -159,7 +154,7 @@ export function Play() {
                 <span>{t('correctIs', { a: q.a ? 'VERO' : 'FALSO' })}{S.lang !== 'it' && <span className="text-muted"> ({q.a ? t('veroRu') : t('falsoRu')})</span>}</span>
               </div>
               <Explain q={q} />
-              {a !== q.a && <a className="mt-3 inline-block font-semibold text-sign-blue" href={`#/l/${q.sub}`}>{t('toLesson')} →</a>}
+              <a className="mt-3 inline-block font-semibold text-sign-blue" href={`#/l/${q.sub}`}>{t('toLesson')} →</a>
             </div>
           )}
 
@@ -185,7 +180,6 @@ export function Play() {
           <button className={btn('go', 'mt-4 w-full')} onClick={finishRun}>{t('submit')}</button>
         </aside>
       )}
-      <Lightbox src={zoom} onClose={() => setZoom(null)} />
     </div>
   );
 }

@@ -1,23 +1,17 @@
-import { useEffect, useState } from 'react';
-import { useApp } from '../app/state';
+import { useEffect } from 'react';
+import { useApp, type RunKind } from '../app/state';
 import { Bi, Icon, SpeakButton, btn } from '../components/ui';
-import { Lightbox } from '../components/Lightbox';
-import { figUrl } from '../lib/content';
-import { EXAM } from '../lib/session';
+import { Figure } from '../components/Lightbox';
+import { EXAM, scoreExam } from '../lib/session';
 import type { Question } from '../lib/types';
 import { Explain } from './Play';
 
 export function ReviewItem({ q, given }: { q: Question; given: boolean | undefined }) {
   const { t } = useApp();
-  const [zoom, setZoom] = useState<string | null>(null);
   const ok = given === q.a;
   return (
     <div className={`grid gap-4 rounded-2xl bg-surface p-5 ring-1 ring-line ${q.fig ? 'sm:grid-cols-[6rem_1fr]' : ''}`}>
-      {q.fig && (
-        <button type="button" onClick={() => setZoom(figUrl(q.fig!))} className="grid size-24 place-items-center rounded-xl bg-white p-2 ring-1 ring-line">
-          <img src={figUrl(q.fig)} alt="" className="max-h-full max-w-full object-contain" />
-        </button>
-      )}
+      {q.fig && <Figure fig={q.fig} className="size-24 rounded-xl p-2" />}
       <div className="min-w-0">
         <Bi it={q.it} ru={q.ru} className="font-semibold" />
         <div className="mt-2 flex flex-wrap items-center gap-x-3 text-sm">
@@ -28,7 +22,6 @@ export function ReviewItem({ q, given }: { q: Question; given: boolean | undefin
         </div>
         {!ok && <div className="text-[.95rem]"><Explain q={q} /></div>}
       </div>
-      <Lightbox src={zoom} onClose={() => setZoom(null)} />
     </div>
   );
 }
@@ -46,14 +39,14 @@ function Ring({ pct, ok }: { pct: number; ok: boolean }) {
 
 export function Result() {
   const { C, run, setRun, t, startRun } = useApp();
-  useEffect(() => { if (!run || !run.done) location.hash = '#/'; }, [run]);
+  useEffect(() => { if ((!run || !run.done) && location.hash === '#/result') location.hash = '#/'; }, [run]);
   if (!run || !run.done) return null;
   const qs = run.items.map((id) => C.byId.get(id)!).filter(Boolean);
-  const wrong = qs.filter((q) => run.answers[q.id] !== q.a);
+  const { wrong } = scoreExam(qs, run.answers);
   const right = qs.length - wrong.length;
   const pct = Math.round((100 * right) / qs.length);
   const ok = run.exam ? wrong.length <= EXAM.maxErrors : pct >= 90;
-  const again = (kind: Parameters<typeof startRun>[0], arg: string) => { setRun(null); startRun(kind, arg); };
+  const again = (kind: RunKind, arg: string) => { setRun(null); startRun(kind, arg); };
   return (
     <div className="mx-auto grid max-w-4xl gap-6">
       <h1 className="text-3xl font-bold tracking-tight">{t('resultTitle')}: {run.label}</h1>

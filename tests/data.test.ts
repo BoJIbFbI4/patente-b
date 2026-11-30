@@ -39,7 +39,7 @@ test('every quesito has a bilingual explanation, and nothing quotes money', () =
     expect(ex[1] + ex[3]).toMatch(/[а-яё]/i);
   }
   // Fines are revalued on 1/1/2027, so lessons must not quote them.
-  expect(JSON.stringify([C.quesiti, C.lessons, C.info])).not.toMatch(/€|\beuro\b|\bевро\b/i);
+  expect(JSON.stringify([C.quesiti, C.lessons, C.info])).not.toMatch(/€|(?<![\p{L}])(euro|евро)(?![\p{L}])/iu);
 });
 
 test('every subsection has a lesson whose figures exist, plus the two info lessons', () => {
@@ -49,4 +49,12 @@ test('every subsection has a lesson whose figures exist, plus the two info lesso
     for (const b of l.blocks) if (b.t === 'img') for (const i of b.items!) expect(fs.existsSync(path.join(ROOT, 'public/img/q', `${i.fig}.jpg`)), `${s.id}: ${i.fig}`).toBe(true);
   }
   expect(C.info.novita && C.info.esame).toBeTruthy();
+});
+
+test('every lesson block carries the fields its type renders', () => {
+  const blocks = [...Object.values(C.lessons), ...Object.values(C.info)].flatMap((l) => l.blocks);
+  for (const b of blocks) {
+    if (['p', 'h', 'tip', 'warn'].includes(b.t)) expect(b.it && b.ru, JSON.stringify(b)).toBeTruthy();
+    else expect(b.items?.length && b.items.every((i) => i.it && i.ru && (b.t !== 'img' || i.fig)), JSON.stringify(b)).toBeTruthy();
+  }
 });

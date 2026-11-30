@@ -8,6 +8,7 @@ export interface Content {
   chapters: Chapter[];
   chapterById: Map<number, Chapter>;
   byChapter: Map<number, Question[]>;
+  bySub: Map<string, Question[]>;
   all: Question[];
   byId: Map<string, Question>;
   quesiti: Record<string, Quesito>;
@@ -29,11 +30,14 @@ export function index(
     })));
   }
   const all = ch.chapters.flatMap((c) => byChapter.get(c.id)!);
+  const bySub = new Map<string, Question[]>();
+  for (const q of all) bySub.set(q.sub, [...(bySub.get(q.sub) ?? []), q]);
   return {
     bank: ch.bank,
     chapters: ch.chapters,
     chapterById: new Map(ch.chapters.map((c) => [c.id, c])),
     byChapter,
+    bySub,
     all,
     byId: new Map(all.map((q) => [q.id, q])),
     quesiti: bank.quesiti,

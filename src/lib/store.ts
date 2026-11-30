@@ -1,10 +1,10 @@
 import type { ExamRec, QRec, State, SubRec } from './types';
 
-// Progress lives in localStorage under the same key and shape as the first (plain JS) version, so saved progress carries over.
-const KEY = 'patenteb.v1';
+// Changing KEY or the State shape orphans every saved progress.
+export const KEY = 'patenteb.v1';
 // Leitner boxes: days until a question comes back after a right answer in box 1..5.
-export const INTERVALS = [0, 1, 3, 7, 14, 30];
-export const MASTERED_BOX = 3;
+const INTERVALS = [0, 1, 3, 7, 14, 30];
+const MASTERED_BOX = 3;
 const EXAMS_CAP = 60;
 const DAYS_CAP = 400;
 
@@ -86,7 +86,7 @@ export function stats(state: State, questions: readonly { id: string }[], day: n
     seen++;
     if (r[0] >= 1) known++;
     if (r[0] >= MASTERED_BOX) mastered++;
-    if (r[1] <= day && r[0] < 5) due++;
+    if (r[1] <= day) due++;
     if (r[0] === 0 && r[3] > 0) mistakes++;
   }
   return { total: questions.length, seen, known, mastered, due, mistakes };
@@ -98,7 +98,7 @@ export const mistakes = <T extends { id: string }>(state: State, questions: read
     .sort((a, b) => state.q[b.id][3] - state.q[a.id][3]);
 
 export const due = <T extends { id: string }>(state: State, questions: readonly T[], day: number) =>
-  questions.filter((q) => { const r = state.q[q.id]; return r && r[1] <= day && r[0] < 5; })
+  questions.filter((q) => { const r = state.q[q.id]; return r && r[1] <= day; })
     .sort((a, b) => state.q[a.id][0] - state.q[b.id][0] || state.q[a.id][1] - state.q[b.id][1]);
 
 export function streak(state: State, day: number) {

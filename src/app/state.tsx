@@ -7,7 +7,7 @@ import * as store from '../lib/store';
 import type { Question, State } from '../lib/types';
 
 export type RunKind = 'sub' | 'chapter' | 'mistakes' | 'review' | 'exam' | 'ids';
-export interface Run {
+interface Run {
   kind: RunKind;
   arg: string;
   label: string;
@@ -55,6 +55,12 @@ function useAppState(C: Content) {
   const hash = useHash();
 
   useEffect(() => { store.save(S); }, [S]);
+  // A save from another tab (two Safari windows) replaces this tab's copy, so neither overwrites the other's progress.
+  useEffect(() => {
+    const on = (e: StorageEvent) => { if (e.key === store.KEY) setS(store.load()); };
+    addEventListener('storage', on);
+    return () => removeEventListener('storage', on);
+  }, []);
   const setRun = useCallback((r: Run | null) => {
     setRunRaw(r);
     try { r ? sessionStorage.setItem(RUN_KEY, JSON.stringify(r)) : sessionStorage.removeItem(RUN_KEY); } catch { /* private mode: the run just won't survive a reload */ }
@@ -83,7 +89,7 @@ function useAppState(C: Content) {
     let label = '';
     const chOf = (sub: string) => C.chapterById.get(parseInt(sub, 10));
     if (kind === 'sub') {
-      items = pickForTest(S, C.all.filter((q) => q.sub === arg), QUIZ_LEN, r);
+      items = pickForTest(S, C.bySub.get(arg) ?? [], QUIZ_LEN, r);
       back = `#/c/${parseInt(arg, 10)}`;
       const s = chOf(arg)?.subs.find((x) => x.id === arg);
       label = s ? (S.lang === 'ru' ? s.ru : s.it) : arg;
@@ -120,7 +126,7 @@ function useAppState(C: Content) {
     const qs = run.items.map((id) => C.byId.get(id)!).filter(Boolean);
     let s = S;
     if (run.exam) {
-      for (const q of qs) s = store.grade(s, q.id, run.answers[q.id] === q.a, day);
+      for (const q of qs) if (run.answers[q.id] !== undefined) s = store.grade(s, q.id, run.answers[q.id] === q.a, day);
       const sc = scoreExam(qs, run.answers);
       s = store.recordExam(s, {
         at: Date.now(), errors: sc.errors, total: qs.length, passed: sc.passed,
@@ -158,7 +164,7 @@ function useAppState(C: Content) {
     setRun({ ...run, i: ni, peek: null });
   };
 
-  // Content in the chosen language: Italian for "it", Russian for "ru", Italian with Russian underneath for "both".
+  // Titles: Russian only in RU mode; IT+RU shows the Italian and the views add the Russian under it.
   const pick = (o: { it: string; ru?: string }) => (S.lang === 'ru' ? o.ru || o.it : o.it);
 
   return { C, S, update, run, setRun, hash, go, t, ui, day, speak, startRun, finishRun, answer, move, pick };

@@ -6,7 +6,7 @@ Built with React, [Base UI](https://base-ui.com) and Tailwind CSS (exact version
 
 ## Open it
 
-**iPad:** open **https://bojibfbi4.github.io/patente-b/** in Safari, then tap Share → **Add to Home Screen**. From then on, open it only from that icon. It runs full screen, and Safari keeps a Home Screen app's progress instead of clearing it after 7 days unused.
+**iPad:** needs iPadOS 16.4 or newer. Open **https://bojibfbi4.github.io/patente-b/** in Safari, then tap Share → **Add to Home Screen**. From then on, open it only from that icon. It runs full screen, and Safari keeps a Home Screen app's progress instead of clearing it after 7 days unused.
 
 **Mac:** open the same address in a browser, or run a local copy (needs Node 24):
 

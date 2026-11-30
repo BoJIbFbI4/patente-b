@@ -1,5 +1,5 @@
 export type Lang = 'it' | 'ru' | 'both';
-export type Trans = 'tap' | 'always' | 'off';
+type Trans = 'tap' | 'always' | 'off';
 
 /** [Leitner box 0..5, due day, times seen, times wrong] */
 export type QRec = [number, number, number, number];
@@ -21,7 +21,7 @@ export interface State {
 
 export interface Question { id: string; ch: number; sub: string; it: string; ru: string; a: boolean; fig: string | null; quesito: number }
 export interface Sub { id: string; it: string; ru: string }
-export interface Chapter { id: number; kind: string; it: string; ru: string; full: string; subs: Sub[] }
+export interface Chapter { id: number; it: string; ru: string; full: string; subs: Sub[] }
 
 export interface Block {
   t: 'p' | 'h' | 'list' | 'tip' | 'warn' | 'img' | 'terms';
@@ -33,4 +33,4 @@ export interface Lesson { blocks: Block[] }
 export interface Info { it: string; ru: string; blocks: Block[] }
 /** [Italian title, Russian title, Italian explanation, Russian explanation] */
 export type Quesito = [string, string, string, string];
-export interface Term { it: string; ru: string; note: string; ch: number }
+export interface Term { it: string; ru: string; note: string }

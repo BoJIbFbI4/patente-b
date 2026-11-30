@@ -35,7 +35,7 @@ export function scoreExam(items: readonly Question[], answers: Record<string, bo
 }
 
 // Words that flip the meaning of a statement; highlighting them trains careful reading.
-export const TRAPS = ['sempre', 'mai', 'solo', 'soltanto', 'solamente', 'esclusivamente', 'unicamente', 'in ogni caso', 'comunque',
+const TRAPS = ['sempre', 'mai', 'solo', 'soltanto', 'solamente', 'esclusivamente', 'unicamente', 'in ogni caso', 'comunque',
   'qualsiasi', 'qualunque', 'tutti', 'tutte', 'nessun', 'nessuno', 'nessuna', 'non', 'anche', 'almeno', 'obbligatoriamente', 'sicuramente'];
 const TRAP_RE = new RegExp(`(?<![\\p{L}])(${TRAPS.map((w) => w.replace(/ /g, '\\s+')).join('|')})(?![\\p{L}])`, 'giu');
 

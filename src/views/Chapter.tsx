@@ -5,7 +5,7 @@ import type { Sub } from '../lib/types';
 
 function SubRow({ s, n }: { s: Sub; n: number }) {
   const { C, S, t, pick, startRun } = useApp();
-  const qs = C.all.filter((q) => q.sub === s.id);
+  const qs = C.bySub.get(s.id) ?? [];
   const st = useStats(qs);
   const rec = S.subs[s.id];
   const read = !!S.read[s.id];

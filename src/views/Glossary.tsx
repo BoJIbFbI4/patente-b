@@ -25,7 +25,7 @@ export function GlossaryView() {
             </div>
           ))}
         </div>
-      ) : <Empty>{t('soon')}</Empty>}
+      ) : <Empty>{t('notFound')}</Empty>}
     </div>
   );
 }

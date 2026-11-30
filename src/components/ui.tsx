@@ -160,13 +160,13 @@ function TermPop({ term, children }: { term: Term; children: ReactNode }) {
 }
 
 /** Italian text with glossary terms tappable and, optionally, trap words highlighted. */
-export function ItalianText({ text, traps }: { text: string; traps?: (s: string) => { t: string; trap: boolean }[] }) {
+export function ItalianText({ text, traps, terms = true }: { text: string; traps?: (s: string) => { t: string; trap: boolean }[]; terms?: boolean }) {
   const { re, byKey } = useTermMatcher();
   const out: ReactNode[] = [];
   let last = 0;
   const plain = (s: string, key: string) =>
     traps ? traps(s).map((p, i) => (p.trap ? <mark key={`${key}-${i}`} className="rounded bg-sign-yellow/35 px-0.5 text-inherit">{p.t}</mark> : <Fragment key={`${key}-${i}`}>{p.t}</Fragment>)) : s;
-  for (const m of text.matchAll(re)) {
+  if (terms) for (const m of text.matchAll(re)) {
     if (m.index > last) out.push(<Fragment key={`p${last}`}>{plain(text.slice(last, m.index), `p${last}`)}</Fragment>);
     out.push(<TermPop key={`t${m.index}`} term={byKey.get(m[0].toLowerCase())!}>{plain(m[0], `t${m.index}`)}</TermPop>);
     last = m.index + m[0].length;

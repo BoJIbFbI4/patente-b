@@ -1,13 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useApp } from '../app/state';
 import { Bi, Empty, Icon, SpeakButton, btn } from '../components/ui';
-import { Lightbox } from '../components/Lightbox';
-import { figUrl } from '../lib/content';
+import { Figure } from '../components/Lightbox';
 import type { Block } from '../lib/types';
 
 function Blocks({ blocks }: { blocks: Block[] }) {
   const { S, pick } = useApp();
-  const [zoom, setZoom] = useState<string | null>(null);
   return (
     <div className="grid gap-5 text-[1.05rem] leading-relaxed">
       {blocks.map((b, i) => {
@@ -27,9 +25,7 @@ function Blocks({ blocks }: { blocks: Block[] }) {
             <div key={i} className="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-4">
               {b.items!.map((x, j) => (
                 <figure key={j} className="m-0 grid content-start gap-2 text-center text-sm">
-                  <button type="button" onClick={() => setZoom(figUrl(x.fig!))} className="grid aspect-square place-items-center rounded-2xl bg-white p-3 ring-1 ring-line">
-                    <img src={figUrl(x.fig!)} alt={x.it} loading="lazy" className="max-h-full max-w-full object-contain" />
-                  </button>
+                  <Figure fig={x.fig!} alt={x.it} lazy className="aspect-square rounded-2xl p-3" />
                   <Bi as="span" it={x.it} ru={x.ru} />
                 </figure>
               ))}
@@ -47,13 +43,12 @@ function Blocks({ blocks }: { blocks: Block[] }) {
           );
         return null;
       })}
-      <Lightbox src={zoom} onClose={() => setZoom(null)} />
     </div>
   );
 }
 
 export function LessonView({ subId }: { subId: string }) {
-  const { C, S, t, pick, update, startRun } = useApp();
+  const { C, S, t, pick, update, startRun, run } = useApp();
   const ch = parseInt(subId, 10);
   const c = C.chapterById.get(ch);
   const idx = c?.subs.findIndex((s) => s.id === subId) ?? -1;
@@ -73,7 +68,8 @@ export function LessonView({ subId }: { subId: string }) {
       </header>
       <div className="rounded-3xl bg-surface p-6 ring-1 ring-line md:p-9">{lesson ? <Blocks blocks={lesson.blocks} /> : <p className="text-muted">{t('soon')}</p>}</div>
       <div className="flex flex-wrap gap-3">
-        <button className={btn('primary')} onClick={() => startRun('sub', subId)}><Icon name="check" />{t('test')}: {pick(s)}</button>
+        {run && !run.done && <a className={btn('go')} href="#/play"><Icon name="back" />{t('backToTest')}</a>}
+        <button className={btn(run && !run.done ? 'quiet' : 'primary')} onClick={() => startRun('sub', subId)}><Icon name="check" />{t('test')}: {pick(s)}</button>
         {next
           ? <a className={btn('quiet')} href={`#/l/${next.id}`}>{pick(next)}<Icon name="arrow" /></a>
           : <button className={btn('quiet')} onClick={() => startRun('chapter', String(ch))}>{t('chapterTest')}<Icon name="arrow" /></button>}
