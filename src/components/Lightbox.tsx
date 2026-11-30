@@ -21,7 +21,6 @@ export function Lightbox({ src, onClose }: { src: string | null; onClose: () => 
   );
 }
 
-/** An official figure that opens full size when tapped. */
 export function Figure({ fig, alt = '', className, lazy }: { fig: string; alt?: string; className: string; lazy?: boolean }) {
   const { t } = useApp();
   const [open, setOpen] = useState(false);

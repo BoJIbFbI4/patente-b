@@ -47,7 +47,6 @@ export function index(
   };
 }
 
-// The bank is ~2 MB, so it is a separate chunk loaded once at start-up.
 export async function loadContent(): Promise<Content> {
   const [ch, bank, les, gl] = await Promise.all([
     import('../data/chapters.json'),

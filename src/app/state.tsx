@@ -55,7 +55,7 @@ function useAppState(C: Content) {
   const hash = useHash();
 
   useEffect(() => { store.save(S); }, [S]);
-  // A save from another tab (two Safari windows) replaces this tab's copy, so neither overwrites the other's progress.
+  // Another tab's save wins, so two open windows don't overwrite each other's progress.
   useEffect(() => {
     const on = (e: StorageEvent) => { if (e.key === store.KEY) setS(store.load()); };
     addEventListener('storage', on);
@@ -164,7 +164,7 @@ function useAppState(C: Content) {
     setRun({ ...run, i: ni, peek: null });
   };
 
-  // Titles: Russian only in RU mode; IT+RU shows the Italian and the views add the Russian under it.
+  // In IT+RU mode titles stay Italian; the views add the Russian beneath.
   const pick = (o: { it: string; ru?: string }) => (S.lang === 'ru' ? o.ru || o.it : o.it);
 
   return { C, S, update, run, setRun, hash, go, t, ui, day, speak, startRun, finishRun, answer, move, pick };

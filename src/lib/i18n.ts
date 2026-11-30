@@ -3,7 +3,6 @@ import { plural } from './core';
 type P = Record<string, string | number>;
 type Str = string | ((p: P) => string);
 
-// Interface strings only; lessons and questions carry their own it/ru text.
 const ru = {
   appName: 'Patente B · теория',
   home: 'Главная', chapters: 'Главы', review: 'Повторение', mistakes: 'Ошибки', exam: 'Экзамен', glossary: 'Словарь', settings: 'Настройки', langLabel: 'Язык',

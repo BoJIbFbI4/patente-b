@@ -25,7 +25,6 @@ function pickValid<T>(obj: unknown, ok: (v: unknown) => v is T): Record<string, 
   return out;
 }
 
-// Every read is validated: a corrupt or foreign value falls back to defaults.
 export function sanitize(raw: any): State {
   const d = defaults();
   if (!raw || typeof raw !== 'object' || raw.v !== 1) return d;
@@ -60,7 +59,6 @@ export function save(state: State): boolean {
   }
 }
 
-// One answer moves the question between Leitner boxes; a wrong answer sends it back to box 0, due today.
 export function grade(state: State, qid: string, correct: boolean, day: number): State {
   const [box, , seen, wrong] = state.q[qid] ?? [0, 0, 0, 0];
   const nb = correct ? Math.min(5, box + 1) : 0;
@@ -92,7 +90,6 @@ export function stats(state: State, questions: readonly { id: string }[], day: n
   return { total: questions.length, seen, known, mastered, due, mistakes };
 }
 
-// Questions whose last answer was wrong, most-missed first.
 export const mistakes = <T extends { id: string }>(state: State, questions: readonly T[]) =>
   questions.filter((q) => { const r = state.q[q.id]; return r && r[0] === 0 && r[3] > 0; })
     .sort((a, b) => state.q[b.id][3] - state.q[a.id][3]);
@@ -108,7 +105,7 @@ export function streak(state: State, day: number) {
   return n;
 }
 
-// Backup code: the state as base64 JSON, so it survives copy/paste through chat apps and notes.
+// base64 so the code survives copy/paste through chat apps and notes.
 export function exportCode(state: State) {
   let bin = '';
   for (const b of new TextEncoder().encode(JSON.stringify(state))) bin += String.fromCharCode(b);

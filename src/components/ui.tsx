@@ -30,7 +30,6 @@ export const Icon = ({ name, className = 'size-5' }: { name: IconName; className
   </svg>
 );
 
-// Each chapter's number sits in the shape of the Italian sign family it covers.
 type Shape = 'tri' | 'ring' | 'disc' | 'yield' | 'info' | 'panel' | 'light' | 'motorway' | 'work';
 const SHAPES: Record<number, Shape> = {
   1: 'info', 2: 'tri', 3: 'ring', 4: 'disc', 5: 'yield', 6: 'panel', 7: 'light', 8: 'info', 9: 'work', 10: 'panel',
@@ -112,7 +111,6 @@ export function SpeakButton({ text, className = '' }: { text: string; className?
 
 const md = (s: string) => s.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <b key={i} className="font-semibold">{part}</b> : <Fragment key={i}>{part}</Fragment>));
 
-/** Content text in the chosen language; in IT+RU mode the Russian sits under the Italian. */
 export function Bi({ it, ru, className = '', as: Tag = 'div' }: { it: string; ru?: string; className?: string; as?: 'div' | 'li' | 'span' }) {
   const { S } = useApp();
   if (S.lang === 'it' || !ru) return <Tag className={className} lang="it">{md(it)}</Tag>;
@@ -125,7 +123,6 @@ export function Bi({ it, ru, className = '', as: Tag = 'div' }: { it: string; ru
   );
 }
 
-// Glossary terms inside Italian text become tappable: a popover gives the Russian and lets her hear the word.
 function useTermMatcher() {
   const { C } = useApp();
   return useMemo(() => {
@@ -159,7 +156,6 @@ function TermPop({ term, children }: { term: Term; children: ReactNode }) {
   );
 }
 
-/** Italian text with glossary terms tappable and, optionally, trap words highlighted. */
 export function ItalianText({ text, traps, terms = true }: { text: string; traps?: (s: string) => { t: string; trap: boolean }[]; terms?: boolean }) {
   const { re, byKey } = useTermMatcher();
   const out: ReactNode[] = [];
